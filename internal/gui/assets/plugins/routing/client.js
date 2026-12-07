@@ -7828,16 +7828,71 @@ function routingPage(part) {
       models: refs(x.models), deciders: refs(x.deciders), pools: objs(x.pools), gatewayKeys: x.gatewayKeys == null ? null : refs(x.gatewayKeys),
       templates: objs(x.templates).filter((tp) => tp.group && typeof tp.group === "object").map((tp) => ({ ...tp, group: group(tp.group) })) };
   }
+  // syncStaleNotice: keeps the external-change notice above an open editor's
+  // Save bar without rebuilding the form under unsaved edits (#9262).
+  function syncStaleNotice(ed = gList.querySelector(".rt-gedit")) {
+    if (!ed) return;
+    const old = ed.querySelector(":scope > .rt-gstale");
+    if (!gEdit?.id || !gEdit.stale) { old?.remove(); return; }
+    const box = old || el("div", "rt-gstale");
+    box.setAttribute("role", "status");
+    const msg = el("span", "", t(gEdit.stale === "removed"
+      ? "This group was removed outside this window."
+      : "This group changed outside this window."));
+    if (gEdit.stale === "changed") {
+      const btn = el("button", "text rt-greload", t("Reload group"));
+      btn.type = "button";
+      btn.onclick = () => {
+        const latest = groups?.groups?.find((x) => x.id === gEdit?.id && !x.hidden);
+        gEdit = latest ? { id: latest.id, draft: editDraftOf(latest) } : null;
+        renderGroups();
+      };
+      box.replaceChildren(msg, btn);
+    } else box.replaceChildren(msg);
+    if (!old) {
+      const bar = ed.querySelector(":scope > .bar");
+      if (bar) ed.insertBefore(box, bar);
+      else ed.append(box);
+    }
+  }
+  // syncOpenGroup: after /api/groups brings a change (e.g. a CLI edit), an
+  // untouched open editor reloads to the latest group instead of staying stale
+  // and overwriting it on Save; a dirty editor keeps its edits and tells the
+  // user what changed outside (#9262).
+  function syncOpenGroup(prev, next) {
+    if (!gEdit) {
+      if (!gsec.contains(document.activeElement)) renderGroups(); // not under someone's hands
+      return;
+    }
+    if (!gEdit.id) return; // a new group's draft has no saved entry to follow
+    const find = (src) => src?.groups?.find((g) => g.id === gEdit.id && !g.hidden) || null;
+    const was = find(prev), fresh = find(next);
+    if (JSON.stringify(fresh) === JSON.stringify(was)) {
+      if (!groupDirty() && !gsec.contains(document.activeElement)) renderGroups();
+      return;
+    }
+    if (groupDirty()) {
+      gEdit.stale = fresh ? "changed" : "removed";
+      syncStaleNotice();
+      return;
+    }
+    gEdit = fresh ? { id: fresh.id, draft: editDraftOf(fresh) } : null;
+    renderGroups();
+  }
+  let groupsSeq = 0;
   // quiet: the window focused again; the same groups aren't drawn again
   async function loadGroups(quiet) {
+    const seq = ++groupsSeq;
     let next;
     try { next = groupsFrom(await api("groups")); } catch { return; }
+    if (seq !== groupsSeq) return;
     if (quiet === true && groups && JSON.stringify(next) === JSON.stringify(groups)) return;
+    const prev = groups;
     groups = next;
     galShareShow(); // after the await, so the gallery's head is made
     if (pBox) renderPanel();
     if (headOf) header(...headOf);
-    if (!gEdit && !gsec.contains(document.activeElement)) renderGroups(); // not under someone's hands
+    syncOpenGroup(prev, next);
   }
   const groupDirty = () => !!gEdit && gEdit.was !== undefined &&
     (JSON.stringify(gEdit.draft) !== gEdit.was || !!gsec.querySelector(".rt-patadd input")?.value.trim());
@@ -7854,7 +7909,9 @@ function routingPage(part) {
     if (action === "delete" && !await confirmRemoval(groups?.groups.find((g) => g.id === body.id)?.name || body.id,
       "This routing group will no longer be available to agents.")) return;
     try {
-      groups = groupsFrom(await api("groups/" + action, body));
+      const savedGroups = groupsFrom(await api("groups/" + action, body));
+      groupsSeq++;
+      groups = savedGroups;
       if (action === "save" && gEdit) { gMorph = [gEdit.id, body.id]; gSaved = body.id; }
       // Smart create's Allow and create: its box folds into the new row
       if (action === "save" && gSmart?.saving) { gMorph = [SMART_SLOT, body.id]; gSaved = body.id; gSmart = null; gSmartFlow = null; gSmartAbort = null; }
@@ -13817,6 +13874,7 @@ function routingPage(part) {
     };
     bar.append(cancel, saveBtn);
     ed.append(bar);
+    syncStaleNotice(ed);
     // a weight typed, an account ticked: the preview asks again only
     // when what it would send changed
     for (const k of ["input", "change", "click"]) ed.addEventListener(k, () => planSoon());
@@ -13888,7 +13946,7 @@ function routingPage(part) {
   for (const v of [$("#view-routing"), gView()]) new MutationObserver(() => { if (!v.hidden) loadGroups(true); }).observe(v, { attributes: true, attributeFilter: ["hidden"] });
   window.addEventListener("focus", () => { if (shown() || gShown()) loadGroups(true); });
   for (const v of [$("#view-routing"), gView()]) new MutationObserver(keepGroupCaches).observe(v, { attributes: true, attributeFilter: ["hidden"] });
-  document.addEventListener("visibilitychange", keepGroupCaches);
+  document.addEventListener("visibilitychange", () => { keepGroupCaches(); if (!document.hidden && (shown() || gShown())) loadGroups(true); });
   // the groups' rows say what is left of their accounts, drawn again when
   // the Usage page's readings come while the page is open (Routing's own
   // second does it there); the page may be open already, from ?view=groups

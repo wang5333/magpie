@@ -963,6 +963,12 @@ body:not(.side-nav) #view-groups .rt-gsel { top: calc(var(--rt-ghead, 26px) + 4p
 .rt-groups > .rt-gedit:last-child { border-radius: 0 0 11px 11px; }
 .rt-groups > .rt-gedit:only-child { border-radius: 11px; }
 .rt-groups > .rt-gedit + * { border-top-color: transparent; }
+/* external-change notice when a dirty editor's group was edited or removed
+   outside this window (#9262): calm surface with an amber dot, no stripe */
+.rt-gedit > .rt-gstale { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--card-2); font-size: 12px; color: var(--fg-2); }
+.rt-gedit > .rt-gstale::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+.rt-gedit > .rt-gstale > span { flex: 1 1 auto; min-width: 0; }
+.rt-gedit > .rt-gstale > .rt-greload { flex: none; }
 /* the editor's Cancel and Add stay in sight, the bar's ground down to the
    window's edge: the view's own foot padding (.view, body.window and the
    phone page's in app.css) under it had shown as a gap (Jiabubu on Discord) */

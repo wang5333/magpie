@@ -2,6 +2,9 @@
 // kernel adds them to i18n.js's (magpie.strings).
 magpie.strings({
   zh: {
+    "This group changed outside this window.": "这个路由组在窗口外被修改了。",
+    "This group was removed outside this window.": "这个路由组在窗口外被删除了。",
+    "Reload group": "重新加载",
     "Restore magpie's auto-discovered group": "恢复成 magpie 自动发现",
     "Restore {name} to magpie's auto-discovered group?": "把 {name} 恢复成 magpie 自动发现？",
     "Your changes are replaced by the group magpie finds now, which follows what it finds again. History keeps your version to go back to.": "你的修改会换成 magpie 现在自动发现的组，之后它会再随 magpie 的发现更新。历史记录里保留着你的版本，可以随时恢复。",
@@ -1055,6 +1058,9 @@ magpie.strings({
     "Reasoning maps": "推理档位映射",
   },
   "zh-TW": {
+    "This group changed outside this window.": "這個路由組在視窗外被修改了。",
+    "This group was removed outside this window.": "這個路由組在視窗外被刪除了。",
+    "Reload group": "重新載入",
     "Restore magpie's auto-discovered group": "恢復成 magpie 自動發現",
     "Restore {name} to magpie's auto-discovered group?": "把 {name} 恢復成 magpie 自動發現？",
     "Your changes are replaced by the group magpie finds now, which follows what it finds again. History keeps your version to go back to.": "你的修改會換成 magpie 現在自動發現的組，之後它會再隨 magpie 的發現更新。歷史記錄裡保留著你的版本，可以隨時恢復。",
@@ -2108,6 +2114,9 @@ magpie.strings({
     "Reasoning maps": "推理檔位映射",
   },
   ja: {
+    "This group changed outside this window.": "このグループはこのウィンドウの外で変更されました。",
+    "This group was removed outside this window.": "このグループはこのウィンドウの外で削除されました。",
+    "Reload group": "再読み込み",
     "Restore magpie's auto-discovered group": "magpie の自動作成に戻す",
     "Restore {name} to magpie's auto-discovered group?": "{name} を magpie の自動作成に戻しますか？",
     "Your changes are replaced by the group magpie finds now, which follows what it finds again. History keeps your version to go back to.": "変更は magpie がいま見つけるグループに置き換わり、以後は再び magpie の検出に合わせて更新されます。あなたの版は履歴に残り、いつでも戻せます。",
@@ -3161,6 +3170,9 @@ magpie.strings({
     "Reasoning maps": "推論レベルの対応",
   },
   de: {
+    "This group changed outside this window.": "Diese Gruppe wurde außerhalb dieses Fensters geändert.",
+    "This group was removed outside this window.": "Diese Gruppe wurde außerhalb dieses Fensters entfernt.",
+    "Reload group": "Neu laden",
     "Restore magpie's auto-discovered group": "Auf die von magpie gefundene Gruppe zurücksetzen",
     "Restore {name} to magpie's auto-discovered group?": "{name} auf die von magpie gefundene Gruppe zurücksetzen?",
     "Your changes are replaced by the group magpie finds now, which follows what it finds again. History keeps your version to go back to.": "Deine Änderungen werden durch die Gruppe ersetzt, die magpie jetzt findet, und sie folgt wieder dem, was magpie findet. Der Verlauf behält deine Version, damit du zurückkehren kannst.",
